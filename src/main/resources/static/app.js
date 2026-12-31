@@ -4,6 +4,8 @@ const form = document.getElementById("incident-form");
 const list = document.getElementById("incident-list");
 const message = document.getElementById("message");
 const cancelButton = document.getElementById("cancel-button");
+const filterStatus = document.getElementById("filter-status");
+const filterSeverity = document.getElementById("filter-severity");
 const fields = ["title", "description", "type", "severity", "status"];
 
 // null = we are adding a new incident, a number = we are editing that incident
@@ -79,10 +81,25 @@ function showIncident(incident) {
 
 async function loadIncidents() {
   try {
-    const incidents = await callApi(API_URL);
+    // Example: /api/incidents?status=OPEN&severity=HIGH
+    const filters = new URLSearchParams();
+    if (filterStatus.value) filters.set("status", filterStatus.value);
+    if (filterSeverity.value) filters.set("severity", filterSeverity.value);
+
+    const incidents = await callApi(API_URL + "?" + filters);
     list.replaceChildren();
     incidents.forEach(showIncident);
-    document.getElementById("empty").hidden = incidents.length > 0;
+
+    const empty = document.getElementById("empty");
+    empty.hidden = incidents.length > 0;
+    empty.textContent = filters.size > 0
+      ? "No incidents match these filters."
+      : "No incidents yet. Add the first one with the form.";
+
+    const stats = await callApi(API_URL + "/stats");
+    for (const name in stats) {
+      document.getElementById("stat-" + name).textContent = stats[name];
+    }
   } catch (error) {
     showMessage("Could not load incidents. " + error.message, true);
   }
@@ -140,6 +157,9 @@ form.addEventListener("submit", async event => {
     showMessage("Could not save the incident. " + error.message, true);
   }
 });
+
+filterStatus.addEventListener("change", loadIncidents);
+filterSeverity.addEventListener("change", loadIncidents);
 
 cancelButton.addEventListener("click", () => {
   resetForm();
