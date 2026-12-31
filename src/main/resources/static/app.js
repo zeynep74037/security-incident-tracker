@@ -75,6 +75,7 @@ function showIncident(incident) {
 
   const actions = row.insertCell();
   actions.className = "nowrap";
+  addButton(actions, "Notes", "secondary", () => openNotes(incident));
   addButton(actions, "Edit", "secondary", () => startEdit(incident));
   addButton(actions, "Delete", "danger", () => deleteIncident(incident));
 }

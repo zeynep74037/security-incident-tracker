@@ -94,6 +94,24 @@
       <p id="empty" hidden></p>
     </section>
   </main>
+
+  <dialog id="notes-dialog" aria-labelledby="notes-title">
+    <h2 id="notes-title">Notes</h2>
+    <form id="note-form">
+      <label class="wide">New note
+        <textarea id="note-content" rows="2" maxlength="1000" required></textarea>
+      </label>
+      <div class="actions wide">
+        <button type="submit">Add note</button>
+        <button type="button" id="notes-close" class="secondary">Close</button>
+      </div>
+    </form>
+    <p id="notes-message" class="error" role="status"></p>
+    <ul id="notes-list"></ul>
+    <p id="notes-empty" hidden>No notes yet.</p>
+  </dialog>
+
   <script src="app.js"></script>
+  <script src="notes.js"></script>
 </body>
 </html>
